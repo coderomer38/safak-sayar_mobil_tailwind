@@ -1,6 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const KEY = 'safak-sayar-v2';
+const KEY = 'safak-sayar-v1';
 const SURELER = ['6 ay', '12 ay', '21 gün (bedelli)', 'Özel (gün)'];
 const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const GUNLER = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
