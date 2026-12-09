@@ -1,4 +1,4 @@
-const CACHE = 'safak_sayar_v3';
+const CACHE = 'safak_sayar_v2';
 const FILES = ['./', 'index.html', 'app.js', 'css/tailwind.css', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'temalar/kamuflaj.jpg', 'temalar/anime_kirmizi.jpg', 'temalar/anime_anahtar.jpg', 'temalar/anime_itachi.jpg',
