@@ -1,11 +1,12 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const KEY = 'safak-sayar-v1';
-const IZIN_HAKKI = 6;
 const SURELER = ['6 ay', '12 ay', '21 gün (bedelli)', 'Özel (gün)'];
 const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const GUNLER = ['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
 const VARSAYILAN = { start: null, sure: '6 ay', ozel: 180, yol: 2, yol_kullanilan: 0, izin: [], ceza: [] };
+
+const izinHakki = sure => sure === '12 ay' ? 24 : sure === '6 ay' ? 6 : 0;
 
 const T = (ad,bg,panel,field,ink,muted,line,track,accent,accent2,img=null,mod='cover',dim=.4,dimc='#000000',pa=110) =>
   ({ad,bg,panel,field,ink,muted,line,track,accent,accent2,img,mod,dim,dimc,pa});
@@ -111,8 +112,11 @@ function hesapla(d){
   const s=parse(d.start), sure=d.sure;
   const temel = sure==='6 ay' ? ayEkle(s,6) : sure==='12 ay' ? ayEkle(s,12)
     : sure.startsWith('21') ? gunEkle(s,21) : gunEkle(s, Math.max(1, +d.ozel||1));
-  const ceza = topla(d.ceza.map(c=>c.d));
-  const kalan_izin = Math.max(0, IZIN_HAKKI - topla(d.izin));
+  const hak = izinHakki(sure);
+  const kullanilan_izin = topla(d.izin);
+  const fazla_izin = Math.max(0, kullanilan_izin - hak);
+  const ceza = topla(d.ceza.map(c=>c.d)) + fazla_izin;
+  const kalan_izin = Math.max(0, hak - kullanilan_izin);
   const kalan_yol = Math.max(0, d.yol - d.yol_kullanilan);
   const dusen = kalan_izin + kalan_yol;
   const bitis = gunEkle(temel, ceza - dusen);
@@ -121,7 +125,7 @@ function hesapla(d){
   const basladi = bugun >= s, bitti = bugun > bitis;
   const gecen = !basladi ? 0 : Math.min(toplam, fark(bugun,s)+1);
   const yuzde = bitti ? 100 : gecen/toplam*100;
-  return {temel,brut,ceza,dusen,kalan_izin,kalan_yol,bitis,toplam,gecen,yuzde,
+  return {temel,brut,ceza,fazla_izin,dusen,kalan_izin,kalan_yol,bitis,toplam,gecen,yuzde,
     atarsa: bitti?0:toplam-gecen, safak: bitti?0:Math.max(0,fark(bitis,bugun)),
     basladi,bitti,baslamaya:fark(s,bugun)};
 }
@@ -162,8 +166,10 @@ function cizim(){
        <p class="mt-2 text-center text-sm text-muted">${h.basladi ? `şafak  (atarsa ${h.atarsa})` : `şafak  (başlamaya ${h.baslamaya} gün var)`}</p>`;
   const kutu = [['Biten gün',h.gecen],['Atarsa (kalan gün)',h.atarsa],['Kalan hafta',Math.floor(h.atarsa/7)]]
     .map(([ad,v]) => `<div class="rounded-xl border border-line bg-field p-2 text-center"><div class="text-xl font-bold">${v}</div><div class="text-[11px] text-muted">${ad}</div></div>`).join('');
-  const sat = [[`Temel süre bitişi (${h.brut} gün)`, tarihYaz(h.temel)], ['Cezalardan eklenen', `+${h.ceza} gün`],
-    [`Kullanılmayan izin (${h.kalan_izin} izin + ${h.kalan_yol} yol)`, `-${h.dusen} gün`], ['Toplam (izinler düşünce)', `${h.toplam} gün`]]
+  const sat = [[`Temel süre bitişi (${h.brut} gün)`, tarihYaz(h.temel)],
+    [`Cezalar${h.fazla_izin ? ` + fazla izin (${h.fazla_izin}g)` : ''}`, `+${h.ceza} gün`],
+    [`Kullanılmayan izin (${h.kalan_izin} izin + ${h.kalan_yol} yol)`, `-${h.dusen} gün`],
+    ['Toplam (izinler düşünce)', `${h.toplam} gün`]]
     .map(([x,y]) => `<div class="flex justify-between gap-3 text-sm"><span class="text-muted">${x}</span><b class="whitespace-nowrap">${y}</b></div>`).join('');
   el.innerHTML = `${baslik}
     <p class="mt-3 text-center text-sm text-muted">Terhis tarihin</p>
@@ -187,8 +193,8 @@ function cizim(){
 
 /* ---------- arayüz ---------- */
 function listeler(){
-  const p = P(), kull = topla(p.izin);
-  $('#izin-bas').textContent = `İzinler  (kullanılan ${kull} / ${IZIN_HAKKI}, kalan ${Math.max(0,IZIN_HAKKI-kull)})`;
+  const p = P(), kull = topla(p.izin), hak = izinHakki(p.sure);
+  $('#izin-bas').textContent = `İzinler  (kullanılan ${kull} / ${hak}, kalan ${Math.max(0,hak-kull)})`;
   const li = (txt,t,i) => `<li class="flex items-center justify-between rounded-lg border border-line bg-field px-3 py-1.5 text-sm"><span>${txt}</span><button data-sil="${t}" data-i="${i}" class="px-2 text-muted" aria-label="Sil">✕</button></li>`;
   $('#izin-liste').innerHTML = p.izin.map((g,i) => li(`${g} gün izin`,'izin',i)).join('');
   $('#ceza-liste').innerHTML = p.ceza.map((c,i) => li(`+${c.d} gün ${esc(c.n)}`,'ceza',i)).join('');
@@ -228,8 +234,6 @@ $('#yolk').oninput = e => { P().yol_kullanilan = Math.max(0, Math.min(+e.target.
 
 $('#izin-ekle').onclick = () => {
   const n = parseInt($('#izin-n').value, 10); if(!(n > 0)) return $('#izin-n').focus();
-  const kalan = IZIN_HAKKI - topla(P().izin);
-  if(n > kalan) return alert(`Toplam ${IZIN_HAKKI} gün izin hakkın var. Kalan: ${kalan} gün.`);
   P().izin.push(n); $('#izin-n').value = ''; degisti();
 };
 $('#ceza-ekle').onclick = () => {
