@@ -1,1 +1,0 @@
-Görsel temaları için dosyalar buraya konur (kamuflaj.jpg, anime_kirmizi.jpg, anime_anahtar.jpg, anime_itachi.jpg, futbol_siyah_beyaz.jpg, futbol_gs1.jpg, futbol_gs2.jpg). Eski projedeki temalar klasörünün içindekileri olduğu gibi kopyala.
