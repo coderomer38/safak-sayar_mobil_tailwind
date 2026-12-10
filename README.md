@@ -1,22 +1,19 @@
 # Şafak Sayar
 
-Tailwind CSS ile yazılmış, telefonda ana ekrana eklenebilen (PWA) şafak sayar. Sunucu gerekmez, çevrimdışı çalışır, veriler cihazda saklanır.
+Askerlik şafak sayar. Sevk tarihi, izin ve ceza günlerini gir; terhis tarihini, kalan günü ve yüzde ilerlemeyi gör.
+Telefonda ve bilgisayarda çalışır, ana ekrana eklenince uygulama gibi açılır, internetsiz de çalışır.
 
-## Telefonda uygulama gibi kurma
-- Android (Chrome): menü → **Uygulamayı yükle / Ana ekrana ekle**
-- iPhone (Safari): Paylaş → **Ana Ekrana Ekle**
+Bilgiler yalnızca kullanıcının kendi cihazında (tarayıcı belleğinde) saklanır, sunucuya gönderilmez.
 
-## Görsel temalar
-Eski projedeki `temalar` klasörünün içindekileri bu depodaki `temalar/` klasörüne kopyala. Dosya yoksa tema düz renkle görünür. Ayarlar sekmesinden kendi görselini de ekleyebilirsin.
+## GitHub Pages ile yayınlama
+1. github.com'da yeni bir repo aç (örn. `safak-sayar`), **Public** seç.
+2. Bu klasörün **içindekileri** (index.html, sw.js, manifest.webmanifest, ikonlar, `temalar` klasörü, `.nojekyll`) repoya yükle.
+3. Repo sayfasında **Settings → Pages → Build and deployment**: Source = *Deploy from a branch*, Branch = `main`, klasör = `/ (root)` → **Save**.
+4. 1-2 dakika sonra adres hazır: `https://KULLANICI_ADIN.github.io/safak-sayar/`
 
-## Geliştirme
-```
-npm install
-npm run dev     # Tailwind'i izler
-```
-`index.html`'i yerel sunucuyla aç (ör. `python -m http.server`). Servis çalışanı için `file://` yerine sunucu gerekir.
+## Güncelleme
+Dosyaları değiştirip yükledikten sonra `sw.js` içindeki `SURUM` değerini artır (örn. `safak-v2-2`), böylece kullanıcılarda yeni sürüm yüklenir.
 
-## Eski verileri taşıma
-Masaüstü sürümünün `%APPDATA%\SafakSayar\veri.json` dosyasını Ayarlar → **İçe aktar** ile yükle.
-
-Sonuçlar tahminidir; kesin terhis tarihi için birlik kayıtları geçerlidir.
+## Not (telif)
+`temalar` klasöründeki anime ve futbol görselleri başkalarına aittir. Public repoda bu görseller telif talebiyle kaldırılabilir.
+Kaldırmak istersen ilgili jpg dosyasını sil ve `index.html` içindeki `TEM` listesinden o satırı çıkar.

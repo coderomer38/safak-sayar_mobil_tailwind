@@ -1,0 +1,17 @@
+{
+  "name": "Şafak Sayar",
+  "short_name": "Şafak",
+  "description": "Askerlik şafak sayar: terhis tarihi, kalan gün ve yüzde ilerleme.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14172A",
+  "theme_color": "#14172A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
